@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Frontend Quiz</title>
+  <meta name="description" content="A free quiz on HTML, CSS and JavaScript, with practice and timed modes and an explanation for every answer.">
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <script>
+    // Set the theme before anything is painted, so the page doesn't flash.
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("frontend-quiz:theme"); } catch (e) {}
+      var dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400..800&family=Red+Hat+Mono:wght@400..600&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/questions.js" defer></script>
+  <script src="js/store.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/">
+      <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+        <rect class="fill-js" x="3" y="3" width="26" height="8" rx="2.5" />
+        <rect class="fill-css" x="3" y="12" width="26" height="8" rx="2.5" />
+        <rect class="fill-html" x="3" y="21" width="26" height="8" rx="2.5" />
+      </svg>
+      Frontend Quiz
+    </a>
+    <button class="btn btn-quiet" id="theme-toggle" type="button">Dark theme</button>
+  </header>
+
+  <noscript><p class="notice">This quiz needs JavaScript. Turn it on and reload the page.</p></noscript>
+
+  <main>
+    <!-- Home -->
+    <section id="view-home" class="view" hidden>
+      <form id="setup" class="setup">
+        <div class="intro">
+          <h1 tabindex="-1">How well do you know the front end?</h1>
+          <p>Test yourself on HTML, CSS and JavaScript, with an explanation for every answer.</p>
+        </div>
+
+        <fieldset class="topics">
+          <legend class="sr-only">Topics</legend>
+          <!-- A tiny page that loses its content, looks or behavior with each topic -->
+          <div class="preview" role="group" aria-label="Live example">
+            <div class="preview-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="preview-page">
+              <div class="sample" id="sample">
+                <div class="cake" aria-hidden="true">
+                  <div class="candle"><div class="flame"></div></div>
+                  <div class="cake-layer topic-js"></div>
+                  <div class="cake-layer topic-css"></div>
+                  <div class="cake-layer topic-html"></div>
+                </div>
+                <p class="sample-title">Layer cake</p>
+                <p class="sample-text">Three layers, one candle.</p>
+                <button type="button" id="candle-button">Light the candle</button>
+              </div>
+            </div>
+          </div>
+          <div class="topic-tiles">
+            <label class="topic-tile topic-html">
+              <input type="checkbox" name="topic" value="html" checked>
+              <span class="topic-name">HTML</span>
+              <span>Content</span>
+            </label>
+            <label class="topic-tile topic-css">
+              <input type="checkbox" name="topic" value="css" checked>
+              <span class="topic-name">CSS</span>
+              <span>Looks</span>
+            </label>
+            <label class="topic-tile topic-js">
+              <input type="checkbox" name="topic" value="js" checked>
+              <span class="topic-name">JavaScript</span>
+              <span>Behavior</span>
+            </label>
+          </div>
+          <p class="hint" id="topics-hint" role="status"></p>
+        </fieldset>
+
+        <div class="options-form">
+          <div class="field">
+            <label for="player">Your name</label>
+            <input id="player" name="player" type="text" maxlength="30" autocomplete="given-name" aria-describedby="player-error">
+            <p class="error" id="player-error" role="alert"></p>
+          </div>
+
+          <fieldset class="field">
+            <legend>Mode</legend>
+            <div class="segmented">
+              <label><input type="radio" name="mode" value="practice" checked><span>Practice</span></label>
+              <label><input type="radio" name="mode" value="timed"><span>Timed</span></label>
+            </div>
+            <p class="hint" id="mode-hint"></p>
+          </fieldset>
+
+          <fieldset class="field">
+            <legend>Questions</legend>
+            <div class="segmented">
+              <label><input type="radio" name="count" value="5"><span>5</span></label>
+              <label><input type="radio" name="count" value="10" checked><span>10</span></label>
+              <label><input type="radio" name="count" value="20"><span>20</span></label>
+            </div>
+          </fieldset>
+
+          <button class="btn btn-primary btn-large" type="submit">Start quiz</button>
+        </div>
+      </form>
+
+      <div id="resume" class="callout" hidden>
+        <p id="resume-text"></p>
+        <a class="btn" href="#/quiz">Resume quiz</a>
+      </div>
+
+      <div id="missed" class="callout" hidden>
+        <p id="missed-text"></p>
+        <button class="btn" type="button" id="practise-missed">Practise missed questions</button>
+      </div>
+
+      <section class="scores" aria-labelledby="scores-title">
+        <div class="section-head">
+          <h2 id="scores-title">Scores on this device</h2>
+          <button class="btn btn-quiet" type="button" id="clear-scores" hidden>Clear scores</button>
+        </div>
+        <p id="scores-empty">No scores yet. Finish a quiz and it will show up here.</p>
+        <ul id="scores-list" class="score-list"></ul>
+      </section>
+    </section>
+
+    <!-- Quiz -->
+    <section id="view-quiz" class="view" hidden>
+      <div class="quiz-bar">
+        <p><strong id="quiz-position"></strong> <span id="quiz-topic" class="topic-tag"></span></p>
+        <p id="quiz-timer" class="timer" role="timer" hidden></p>
+        <a class="btn btn-quiet" href="#/">Save and exit</a>
+      </div>
+      <nav aria-label="Questions"><ol id="quiz-steps" class="steps"></ol></nav>
+
+      <div class="quiz-body">
+        <div class="question">
+          <h1 id="quiz-question" tabindex="-1"></h1>
+          <pre id="quiz-code" hidden><code></code></pre>
+        </div>
+        <ul id="quiz-options" class="answers"></ul>
+        <div id="quiz-feedback" class="feedback" role="status"></div>
+      </div>
+
+      <div class="quiz-actions">
+        <button class="btn" type="button" id="quiz-back">Back</button>
+        <p class="hint keys-hint">Press <kbd>1</kbd> to <kbd>4</kbd> to answer, <kbd>←</kbd> <kbd>→</kbd> to move.</p>
+        <button class="btn btn-primary" type="button" id="quiz-next">Next</button>
+      </div>
+    </section>
+
+    <!-- Results -->
+    <section id="view-results" class="view" hidden>
+      <div class="result-top">
+        <div class="result-summary">
+          <h1 id="result-title" tabindex="-1"></h1>
+          <p id="result-meta"></p>
+          <div class="result-actions">
+            <button class="btn btn-primary" type="button" id="retry-missed">Retry missed questions</button>
+            <a class="btn" href="#/">New quiz</a>
+          </div>
+        </div>
+        <svg id="result-chart" class="result-chart" viewBox="0 0 520 400" role="img"></svg>
+      </div>
+
+      <section aria-labelledby="review-title">
+        <div class="section-head">
+          <h2 id="review-title">Review your answers</h2>
+          <div class="segmented" role="group" aria-label="Show">
+            <label><input type="radio" name="review" value="all" checked><span>All</span></label>
+            <label><input type="radio" name="review" value="missed"><span>Missed</span></label>
+          </div>
+        </div>
+        <ol id="review-list" class="review"></ol>
+      </section>
+    </section>
+  </main>
+
+  <dialog id="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+    <form method="dialog">
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-text"></p>
+      <div class="dialog-actions">
+        <button class="btn" value="cancel" id="confirm-cancel"></button>
+        <button class="btn btn-primary" value="ok" id="confirm-ok"></button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
