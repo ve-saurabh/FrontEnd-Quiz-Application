@@ -1,50 +1,64 @@
-# Frontend Quiz Application
+# Frontend Quiz
 
-An interactive quiz application developed using **HTML**, **CSS**, and **JavaScript**. It challenges users with 30 multiple-choice questions and provides a login feature to track user access.
+A quiz on **HTML**, **CSS** and **JavaScript**, built with plain HTML, CSS and JavaScript. There is no framework, no build step and nothing to install.
+
+![Home page with the live topic picker](images/home.png)
+
+The home page has a small live example powered by the topics you choose. Switch off CSS and it loses its design; switch off JavaScript and its button stops working. Your results come back as a cake with one layer per topic, and a perfect score lights the candle.
 
 ## Features
 
-- **User Authentication**:  
-  A login page to authenticate users before accessing the quiz.
+- **60 questions**, 20 per topic, some with code to read. Questions and answers are shuffled every time.
+- **Practice mode** shows the answer and an explanation after each question.
+- **Timed mode** gives you 30 seconds per question on one shared clock. You can go back and change answers until you finish.
+- **Results** show a score for each topic and a full review of your answers.
+- **Missed questions** are remembered for each name, so you can practise just those.
+- **Saved progress**: refresh or leave, then resume where you stopped.
+- **Score history** on your device, with every past quiz open to review.
+- **Light and dark themes**, layouts for phone and desktop, and full keyboard control.
 
-- **Dynamic Quiz**:  
-  - Contains 30 multiple-choice questions stored in JSON format within local storage.  
-  - Questions are dynamically rendered on the quiz interface.
+### Keyboard
 
-- **Interactive UI**:  
-  Provides real-time feedback for a seamless user experience.
+| Key | Action |
+| --- | --- |
+| `1` to `4` | Choose an answer |
+| `←` `→` | Previous or next question |
+| `Enter` | Press the focused button (Next, after answering in practice mode) |
 
-- **Responsive Design**:  
-  Ensures compatibility with different devices and screen sizes.
+## Run it
 
-## Technology Stack
+```bash
+git clone https://github.com/ve-saurabh/FrontEnd-Quiz-Application.git
+```
 
-- **HTML**
-- **CSS**
-- **JavaScript**
-- **Local Storage (JSON)**
-
-## How to Run the Project
-
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/ve-saurabh/FrontEnd-Quiz-Application.git
-2. Navigate to the project Directory
-   ```bash
-   cd FrontEnd-Quiz-Application
+Then open `index.html` in a browser.
 
 ## Screenshots
-### Landing Page
-![Landing Page](images/landing_page.png)
 
-### Registration Page
-![Registration Page](images/Registration_Page.png)
+### Quiz
+![A CSS question answered correctly, with an explanation](images/quiz.png)
 
-### Home Page
-![Home Page](images/Home_Page.png)
+### Results
+![Results page with a score for each topic](images/results.png)
 
-## Future Enhancement
-- **Add timer functionality for the quiz.**
-- **Enhance the UI with modern animations.**
-- **Store User progress and score using a database.**
-- **Deploy the project online for broader acess.**
+## Project structure
+
+```
+index.html          All three views: home, quiz and results
+css/style.css       Styles, with colors and themes as variables at the top
+js/questions.js     The question bank
+js/store.js         Reading and writing localStorage
+js/app.js           Quiz rules, routing and rendering
+```
+
+To add a question, add an object to `js/questions.js`. The comment at the top of the file explains each field.
+
+## Privacy
+
+Names, scores and progress stay in your browser's `localStorage`. There is no account and no server. The page loads its fonts from Google Fonts and falls back to system fonts when offline.
+
+## Ideas for later
+
+- Store scores in a database so they follow you between devices
+- Deploy the project online
+- Add topics such as accessibility and TypeScript
